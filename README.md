@@ -1,6 +1,6 @@
 # SIM-Surat — Bagian Perekonomian
 
-**Versi: 1.38.0** &middot; lihat [CHANGELOG.md](./CHANGELOG.md) untuk riwayat lengkap setiap perubahan.
+**Versi: 1.41.0** &middot; lihat [CHANGELOG.md](./CHANGELOG.md) untuk riwayat lengkap setiap perubahan.
 
 Aplikasi administrasi Surat Masuk, Surat Keluar, dan Disposisi berbasis **PHP native + MySQL (PDO)**, dengan UI modern (Tailwind CSS), responsive, dan mendukung **PWA** (bisa di-*install* ke layar HP/desktop, punya halaman offline dasar).
 
