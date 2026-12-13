@@ -4,13 +4,32 @@ $pageTitle = $pageTitle ?? 'Dashboard';
 $user = currentUser();
 $flash = getFlash();
 $currentTheme = getUserTheme($pdo, $user['id_user']);
+$changelogLogin = [];
+if (!empty($_SESSION['tampilkan_changelog_login'])) {
+    unset($_SESSION['tampilkan_changelog_login']);
+    $barisChangelog = @file(__DIR__ . '/../CHANGELOG.md', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    $entriAktif = null;
+    foreach ($barisChangelog as $baris) {
+        if (preg_match('/^##\s+\[(.+?)\]\s+-\s+(.+)$/', trim($baris), $cocok)) {
+            if ($entriAktif !== null) $changelogLogin[] = $entriAktif;
+            if (count($changelogLogin) >= 4) break;
+            $entriAktif = ['versi' => $cocok[1], 'judul' => $cocok[2], 'perubahan' => []];
+        } elseif ($entriAktif !== null && preg_match('/^-\s+(.+)$/', trim($baris), $cocok)) {
+            $teks = trim(strip_tags(preg_replace('/\*\*(.*?)\*\*|`(.*?)`/', '$1$2', $cocok[1])));
+            if ($teks !== '') $entriAktif['perubahan'][] = $teks;
+        }
+    }
+    if ($entriAktif !== null && count($changelogLogin) < 4) $changelogLogin[] = $entriAktif;
+    foreach ($changelogLogin as &$entri) $entri['perubahan'] = array_slice($entri['perubahan'], 0, 3);
+    unset($entri);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" data-theme="<?= clean($currentTheme) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title><?= clean($pageTitle) ?> — <?= APP_NAME ?></title>
+<title><?= clean($pageTitle) ?> â€” <?= APP_NAME ?></title>
 
 <!-- PWA -->
 <link rel="manifest" href="<?= BASE_URL ?>/manifest.json">
@@ -34,6 +53,26 @@ $currentTheme = getUserTheme($pdo, $user['id_user']);
 <!-- SweetAlert2 untuk konfirmasi & toast (di-host LOKAL, bukan CDN eksternal,
      agar tetap berfungsi di jaringan intranet/pemerintah yang memblokir CDN publik) -->
 <script src="<?= assetUrl('/assets/vendor/sweetalert2.all.min.js') ?>"></script>
+<?php if ($changelogLogin): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof Swal === 'undefined') return;
+  const updateHtml = <?= json_encode(implode('', array_map(function ($entri) {
+      $butir = $entri['perubahan']
+          ? '<ul class="text-left list-disc pl-5 mt-2 space-y-1">' . implode('', array_map(fn($teks) => '<li>' . clean($teks) . '</li>', $entri['perubahan'])) . '</ul>'
+          : '<p class="text-left text-sm text-slate-500 mt-2">Lihat changelog untuk rincian perubahan.</p>';
+      return '<section class="text-left border-b border-slate-100 pb-3 mb-3 last:border-0 last:pb-0 last:mb-0"><h3 class="font-semibold text-slate-800">v' . clean($entri['versi']) . ' Â· ' . clean($entri['judul']) . '</h3>' . $butir . '</section>';
+  }, $changelogLogin)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+  Swal.fire({
+    title: 'Pembaruan Terbaru',
+    html: '<div class="max-h-[55vh] overflow-y-auto pr-1">' + updateHtml + '</div><p class="mt-4 text-sm"><a class="text-indigo-600 font-medium hover:underline" href="<?= BASE_URL ?>/pengaturan/riwayat_versi.php">Lihat selengkapnya di Riwayat Versi</a></p>',
+    confirmButtonText: 'Mengerti',
+    confirmButtonColor: '#4f46e5',
+    width: 'min(42rem, calc(100% - 2rem))'
+  });
+});
+</script>
+<?php endif; ?>
 
 <link rel="stylesheet" href="<?= assetUrl('/assets/css/style.css') ?>">
 </head>
@@ -99,4 +138,5 @@ $currentTheme = getUserTheme($pdo, $user['id_user']);
     <?php endif; ?>
 
     <main class="flex-1 px-4 sm:px-6 py-5">
+
 
