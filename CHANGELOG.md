@@ -6,6 +6,29 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 
 ---
 
+## [1.41.0] - Hari Libur Nasional di Kalendar
+### Added
+- Tombol pembaruan hari libur nasional untuk tahun yang sedang dipilih, dengan data bersumber dari API yang mengacu pada SKB 3 Menteri.
+- Tanggal hari libur nasional ditandai merah dan nama hari libur ditampilkan di kalender; hari Minggu juga berwarna merah.
+- Migrasi sql/migrations/v1.41.0_hari_libur_nasional.sql menambahkan tabel penyimpanan data hari libur.
+
+## [1.40.0] - Jumlah Skip di Kalendar
+### Changed
+- Kalendar persuratan kini menampilkan jumlah surat dan nomor skip secara terpisah per hari serta dalam ringkasan bulanan.
+
+## [1.39.2] - Perbaikan URL Aset Kalendar
+### Fixed
+- Menambahkan folder Kalendar ke deteksi BASE_URL agar stylesheet, skrip, dan tautan pada halaman kalender mengarah ke lokasi aplikasi yang benar.
+
+## [1.39.1] - Perbaikan Tampilan Kalendar
+### Fixed
+- Menambahkan CSS lokal untuk kisi tujuh hari, ukuran sel kalender, dan tata letak filter agar tetap tampil pada build Tailwind statis.
+
+## [1.39.0] - Kalendar Persuratan
+### Added
+- Menu Kalendar Persuratan menampilkan persebaran jumlah Surat Masuk, Surat Keluar, atau Surat Keluar SPPD per tanggal dalam tampilan kalender bulanan dengan hari.
+- Bulan dan jenis surat dapat dipilih; data penanda nomor yang dilewati tidak ikut dihitung.
+
 ## [1.38.0] - Normalisasi Riwayat Skip Surat Masuk
 ### Fixed
 - Riwayat skip kini memecah catatan rentang lama menjadi satu baris per nomor, termasuk skip manual pada Surat Masuk.
