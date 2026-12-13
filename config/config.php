@@ -24,7 +24,7 @@ if (APP_BASE_URL !== '') {
     // Deteksi otomatis base URL agar aplikasi tetap portable di folder manapun.
     // Daftar ini WAJIB memuat semua nama folder modul (level pertama) yang berisi file .php,
     // supaya path folder tsb ikut terpangkas saat menghitung base URL.
-    $moduleDirs = ['auth', 'surat_masuk', 'surat_keluar', 'surat_keluar_sp', 'disposisi', 'klasifikasi', 'instansi', 'users', 'backup', 'laporan', 'pengaturan', 'scan'];
+    $moduleDirs = ['auth', 'surat_masuk', 'surat_keluar', 'surat_keluar_sp', 'disposisi', 'kalender', 'klasifikasi', 'instansi', 'users', 'backup', 'laporan', 'pengaturan', 'scan'];
     $moduleDirsPattern = implode('|', $moduleDirs);
 
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
