@@ -116,6 +116,53 @@ body {
 .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
 .btn-icon { padding: 0.5rem; }
 
+/* Layout kalender menggunakan CSS lokal agar tidak bergantung pada kelas
+   Tailwind baru yang belum ada di hasil build statis. */
+.calendar-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  align-items: end;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .25rem;
+}
+.calendar-weekday {
+  padding: .5rem .1rem;
+  color: #64748b;
+  text-align: center;
+  font-size: .7rem;
+  font-weight: 600;
+}
+.calendar-day-cell { min-height: 5rem; }
+.calendar-day-number { font-size: 1rem; line-height: 1.5rem; }
+.calendar-holiday { color: #dc2626; }
+.calendar-holiday-name {
+  margin-top: .25rem;
+  max-height: 2.25rem;
+  overflow: hidden;
+  color: #dc2626;
+  font-size: .6rem;
+  line-height: .75rem;
+}
+.calendar-empty-day { border-radius: .5rem; }
+.calendar-day-badge {
+  min-width: 1.5rem;
+  font-size: .625rem;
+  line-height: 1rem;
+}
+.calendar-day-total, .calendar-day-skip { font-size: .625rem; }
+@media (min-width: 640px) {
+  .calendar-filter-grid { grid-template-columns: minmax(0, 1fr) minmax(7rem, .7fr) minmax(0, 1fr) auto; }
+  .calendar-grid { gap: .5rem; }
+  .calendar-weekday { font-size: .75rem; }
+  .calendar-day-cell { min-height: 6rem; }
+  .calendar-day-number { font-size: 1.125rem; line-height: 1.75rem; }
+  .calendar-day-badge, .calendar-day-total, .calendar-day-skip { font-size: .75rem; }
+}
+
 .skeleton { background: linear-gradient(90deg,#eee 25%,#f5f5f5 37%,#eee 63%); background-size: 400% 100%; animation: skeleton 1.4s ease infinite; }
 @keyframes skeleton { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
 
