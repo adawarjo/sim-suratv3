@@ -29,7 +29,7 @@ if (!empty($_SESSION['tampilkan_changelog_login'])) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title><?= clean($pageTitle) ?> â€” <?= APP_NAME ?></title>
+<title><?= clean($pageTitle) ?> - <?= APP_NAME ?></title>
 
 <!-- PWA -->
 <link rel="manifest" href="<?= BASE_URL ?>/manifest.json">
