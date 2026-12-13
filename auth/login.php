@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Username dan password wajib diisi.';
         } elseif (attemptLogin($pdo, $username, $password)) {
             unset($_SESSION['login_captcha_question'], $_SESSION['login_captcha_answer']);
+            $_SESSION['tampilkan_changelog_login'] = true;
             redirect(BASE_URL . '/index.php');
         } else {
             $error = 'Username atau password salah.';
