@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline — SIM-Surat</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#4f46e5; font-family:'Inter',sans-serif; color:#fff; text-align:center; }
+  .box { max-width: 380px; padding: 24px; }
+  .icon { font-size: 56px; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: rgba(255,255,255,.8); font-size: 14px; }
+  button { margin-top: 20px; background:#fff; color:#4f46e5; border:none; padding:10px 22px; border-radius:10px; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="icon">📡</div>
+    <h1>Tidak Ada Koneksi</h1>
+    <p>Anda sedang offline. Periksa koneksi internet Anda lalu coba lagi untuk mengakses SIM-Surat.</p>
+    <button onclick="window.location.reload()">Coba Lagi</button>
+  </div>
+</body>
+</html>
+

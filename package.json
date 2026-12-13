@@ -1,0 +1,13 @@
+{
+  "name": "sim-surat-css-build",
+  "private": true,
+  "description": "Tooling build CSS (Tailwind) untuk SIM-Surat. TIDAK dibutuhkan saat runtime aplikasi PHP — hanya dipakai saat development untuk menghasilkan ulang assets/css/tailwind.min.css setelah menambah/mengubah halaman.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o assets/css/tailwind.min.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o assets/css/tailwind.min.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
+

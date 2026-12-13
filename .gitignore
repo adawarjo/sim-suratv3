@@ -1,0 +1,26 @@
+# Koneksi lokal/server
+/config/database.php
+/configll/
+
+# Data operasional dan kredensial
+/backups/*
+!/backups/.gitkeep
+!/backups/.htaccess
+/uploads/*
+!/uploads/**/
+!/uploads/**/.gitkeep
+/storage/gdrive/*
+!/storage/gdrive/.gitkeep
+!/storage/gdrive/.htaccess
+
+# Arsip, salinan lama, dan log lokal
+*.zip
+*.bak
+*.bak.*
+*_BAK
+error_log
+**/error_log
+
+# Dump database lokal berisi data aplikasi
+/sql/database.sql
+

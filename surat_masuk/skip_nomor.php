@@ -1,0 +1,29 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+requireModuleAccess($pdo, 'surat_masuk');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect(BASE_URL . '/surat_masuk/index.php');
+csrfCheck();
+
+$tahun = clean($_POST['tahun'] ?? date('Y'));
+$jumlah = max(1, (int)($_POST['jumlah'] ?? 1));
+$keterangan = clean($_POST['keterangan'] ?? '');
+
+if ($tahun === '' || !preg_match('/^\d{4}$/', $tahun)) {
+    setFlash('error', 'Tahun tidak valid.');
+    redirect(BASE_URL . '/surat_masuk/index.php');
+}
+
+try {
+    $hasil = skipNomorAgenda($pdo, 'tbl_surat_masuk', 'masuk', $tahun, $jumlah, $keterangan, $_SESSION['user_id']);
+    $pesan = $jumlah === 1
+        ? "Nomor {$hasil['dari']} berhasil dilewati."
+        : "Nomor {$hasil['dari']} sampai {$hasil['sampai']} berhasil dilewati ({$jumlah} nomor).";
+    $pesan .= " Nomor berikutnya untuk tahun {$tahun}: #{$hasil['berikutnya']}.";
+    setFlash('success', $pesan);
+} catch (Throwable $e) {
+    setFlash('error', 'Gagal melewati nomor: ' . $e->getMessage());
+}
+
+redirect(BASE_URL . '/surat_masuk/index.php');
+
