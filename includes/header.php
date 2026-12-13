@@ -59,9 +59,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (typeof Swal === 'undefined') return;
   const updateHtml = <?= json_encode(implode('', array_map(function ($entri) {
       $butir = $entri['perubahan']
-          ? '<ul class="text-left list-disc pl-5 mt-2 space-y-1">' . implode('', array_map(fn($teks) => '<li>' . clean($teks) . '</li>', $entri['perubahan'])) . '</ul>'
+          ? '<ul class="text-left text-xs list-disc pl-5 mt-1.5 space-y-1">' . implode('', array_map(fn($teks) => '<li>' . clean($teks) . '</li>', $entri['perubahan'])) . '</ul>'
           : '<p class="text-left text-sm text-slate-500 mt-2">Lihat changelog untuk rincian perubahan.</p>';
-      return '<section class="text-left border-b border-slate-100 pb-3 mb-3 last:border-0 last:pb-0 last:mb-0"><h3 class="font-semibold text-slate-800">v' . clean($entri['versi']) . ' Â· ' . clean($entri['judul']) . '</h3>' . $butir . '</section>';
+      return '<section class="text-left border-b border-slate-100 pb-2.5 mb-2.5 last:border-0 last:pb-0 last:mb-0"><h3 class="text-sm font-semibold text-slate-800">v' . clean($entri['versi']) . ' - ' . clean($entri['judul']) . '</h3>' . $butir . '</section>';
   }, $changelogLogin)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
   Swal.fire({
     title: 'Pembaruan Terbaru',
