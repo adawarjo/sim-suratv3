@@ -15,14 +15,16 @@ if (!$bolehKalender) {
 $tahun = trim($_POST['tahun'] ?? date('Y'));
 $bulan = trim($_POST['bulan'] ?? date('m'));
 $jenis = trim($_POST['jenis'] ?? 'masuk');
+$halaman = ($_POST['halaman'] ?? '') === 'agenda' ? 'agenda.php' : 'index.php';
 if (!preg_match('/^\d{4}$/', $tahun) || (int)$tahun < 2000 || (int)$tahun > 2100) {
     setFlash('error', 'Tahun pembaruan hari libur tidak valid.');
-    redirect(BASE_URL . '/kalender/index.php');
+    redirect(BASE_URL . '/kalender/' . $halaman);
 }
 if (!preg_match('/^(0[1-9]|1[0-2])$/', $bulan)) $bulan = date('m');
 if (!in_array($jenis, ['masuk', 'keluar', 'sppd'], true)) $jenis = 'masuk';
-$kembali = BASE_URL . '/kalender/index.php?bulan=' . rawurlencode($bulan)
-    . '&tahun=' . rawurlencode($tahun) . '&jenis=' . rawurlencode($jenis);
+$kembali = BASE_URL . '/kalender/' . $halaman . '?bulan=' . rawurlencode($bulan)
+    . '&tahun=' . rawurlencode($tahun);
+if ($halaman === 'index.php') $kembali .= '&jenis=' . rawurlencode($jenis);
 
 $apiUrl = 'https://indonesian-holidays.ahrulsyamil.com/holidays/' . rawurlencode($tahun) . '?type=national_holiday';
 $respons = false;

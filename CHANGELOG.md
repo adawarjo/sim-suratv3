@@ -6,6 +6,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 
 ---
 
+## [1.43.0] - Perihal pada Kalendar Agenda
+### Added
+- Perihal / Isi Ringkas surat masuk disimpan bersama agenda dan terlihat sebagai tooltip saat kursor diarahkan ke agenda pada kalender.
+- Migrasi sql/migrations/v1.43.0_perihal_agenda.sql menambahkan kolom Perihal dan mengisi agenda tersimpan dari data surat terkait.
+
+## [1.42.0] - Agenda Surat Masuk di Kalendar Agenda
+### Added
+- Form Surat Masuk memiliki tanggal dan keterangan agenda opsional di atas klasifikasi kode.
+- Agenda tersimpan bersama surat masuk, dapat diperbarui atau dihapus saat surat diedit, dan tampil pada tanggalnya di Kalendar Agenda.
+- Migrasi sql/migrations/v1.42.0_agenda_surat_masuk.sql menambahkan tabel agenda surat masuk.
+
 ## [1.41.0] - Hari Libur Nasional di Kalendar
 ### Added
 - Tombol pembaruan hari libur nasional untuk tahun yang sedang dipilih, dengan data bersumber dari API yang mengacu pada SKB 3 Menteri.

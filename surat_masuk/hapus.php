@@ -12,6 +12,7 @@ $row = $stmt->fetch();
 
 if ($row) {
     $pdo->prepare("DELETE FROM tbl_disposisi WHERE id_surat = ?")->execute([$id]);
+    $pdo->prepare("DELETE FROM tbl_agenda_surat_masuk WHERE id_surat = ?")->execute([$id]);
     $pdo->prepare("DELETE FROM tbl_surat_masuk WHERE id_surat = ?")->execute([$id]);
     if ($row['file'] && file_exists(UPLOAD_MASUK . $row['file'])) @unlink(UPLOAD_MASUK . $row['file']);
     cobaHapusDariGdrive($pdo, $row['gdrive_file_id'] ?? null);

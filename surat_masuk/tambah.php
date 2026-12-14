@@ -40,6 +40,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $file, clean($_POST['keterangan']), $_SESSION['user_id'], $upload['gdrive_file_id'], $upload['gdrive_link']
     ]);
     $newId = $pdo->lastInsertId();
+    $tanggalAgenda = trim($_POST['tanggal_agenda'] ?? '');
+    $keteranganAgenda = trim($_POST['keterangan_agenda'] ?? '');
+    if ($tanggalAgenda !== '') {
+        $stmtAgenda = $pdo->prepare('INSERT INTO tbl_agenda_surat_masuk (id_surat, tanggal, keterangan, perihal) VALUES (?, ?, ?, ?)');
+        $stmtAgenda->execute([$newId, $tanggalAgenda, clean($keteranganAgenda), clean($_POST['isi'] ?? '')]);
+    }
     setFlash('success', 'Surat masuk berhasil disimpan dengan No. Agenda ' . $no_agenda . '.');
     redirect(BASE_URL . '/surat_masuk/detail.php?id=' . $newId);
 }
@@ -81,6 +87,17 @@ include __DIR__ . '/../includes/header.php';
     <div>
       <label class="block text-sm font-medium text-slate-700 mb-1.5">Perihal / Isi Ringkas</label>
       <textarea name="isi" id="isiInput" required rows="3" class="input-modern"></textarea>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Agenda</label>
+        <input type="date" name="tanggal_agenda" class="input-modern">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">Keterangan Agenda</label>
+        <input type="text" name="keterangan_agenda" maxlength="500" class="input-modern" placeholder="Agenda atau kegiatan terkait surat">
+      </div>
     </div>
 
     <div class="grid sm:grid-cols-2 gap-4">

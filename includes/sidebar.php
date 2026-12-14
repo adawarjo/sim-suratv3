@@ -53,7 +53,10 @@ $pengaturanAktif = $currentDir === 'pengaturan' && basename($_SERVER['SCRIPT_NAM
     </a>
     <?php endif; ?>
     <?php if (bolehAksesModul($pdo, $currentRole, 'surat_masuk') || bolehAksesModul($pdo, $currentRole, 'surat_keluar') || bolehAksesModul($pdo, $currentRole, 'surat_keluar_sp')): ?>
-    <a href="<?= BASE_URL ?>/kalender/index.php" class="sidebar-link <?= navActive($currentDir,'kalender') ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
+    <a href="<?= BASE_URL ?>/kalender/agenda.php" class="sidebar-link <?= $currentDir === 'kalender' && basename($_SERVER['SCRIPT_NAME']) === 'agenda.php' ? 'active' : '' ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
+      <i class="fa-solid fa-calendar-check w-5 text-center"></i> Kalendar Agenda
+    </a>
+    <a href="<?= BASE_URL ?>/kalender/index.php" class="sidebar-link <?= $currentDir === 'kalender' && basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? 'active' : '' ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
       <i class="fa-solid fa-calendar-days w-5 text-center"></i> Kalendar Persuratan
     </a>
     <?php endif; ?>

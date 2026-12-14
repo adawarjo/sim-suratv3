@@ -123,6 +123,20 @@ CREATE TABLE `tbl_surat_masuk` (
   KEY `idx_tahun_agenda` (`tahun`,`no_agenda`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=3500;
 
+-- --------------------------------------------------------
+-- Tabel: tbl_agenda_surat_masuk
+-- --------------------------------------------------------
+CREATE TABLE `tbl_agenda_surat_masuk` (
+  `id_agenda` int(10) NOT NULL AUTO_INCREMENT,
+  `id_surat` int(10) NOT NULL,
+  `tanggal` date NOT NULL,
+  `keterangan` varchar(500) NOT NULL DEFAULT '',
+  `perihal` text NOT NULL,
+  PRIMARY KEY (`id_agenda`),
+  UNIQUE KEY `uq_agenda_surat_masuk` (`id_surat`),
+  KEY `idx_tanggal` (`tanggal`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- --------------------------------------------------------
 -- Tabel: tbl_surat_keluar

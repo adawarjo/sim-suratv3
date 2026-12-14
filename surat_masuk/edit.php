@@ -19,6 +19,9 @@ if ($isSkip) {
 }
 
 $klasifikasi = $pdo->query("SELECT kode, nama FROM tbl_klasifikasi ORDER BY kode")->fetchAll();
+$stmtAgenda = $pdo->prepare('SELECT tanggal, keterangan FROM tbl_agenda_surat_masuk WHERE id_surat = ?');
+$stmtAgenda->execute([$id]);
+$agendaSurat = $stmtAgenda->fetch() ?: ['tanggal' => '', 'keterangan' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfCheck();
@@ -40,6 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         clean($_POST['tahun']), clean($_POST['no_surat']), clean($_POST['asal_surat']), clean($_POST['isi']),
         clean($_POST['kode']), clean($_POST['indeks']), $_POST['tgl_surat'], $_POST['tgl_diterima'], $file, clean($_POST['keterangan']), $gdriveFileId, $gdriveLink, $id
     ]);
+    $tanggalAgenda = trim($_POST['tanggal_agenda'] ?? '');
+    $keteranganAgenda = trim($_POST['keterangan_agenda'] ?? '');
+    if ($tanggalAgenda !== '') {
+        $stmtAgenda = $pdo->prepare('INSERT INTO tbl_agenda_surat_masuk (id_surat, tanggal, keterangan, perihal) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE tanggal = VALUES(tanggal), keterangan = VALUES(keterangan), perihal = VALUES(perihal)');
+        $stmtAgenda->execute([$id, $tanggalAgenda, clean($keteranganAgenda), clean($_POST['isi'] ?? '')]);
+    } else {
+        $pdo->prepare('DELETE FROM tbl_agenda_surat_masuk WHERE id_surat = ?')->execute([$id]);
+    }
     setFlash('success', 'Surat masuk berhasil diperbarui.');
     redirect(BASE_URL . '/surat_masuk/detail.php?id=' . $id);
 }
@@ -88,6 +99,17 @@ include __DIR__ . '/../includes/header.php';
     <div>
       <label class="block text-sm font-medium text-slate-700 mb-1.5">Perihal / Isi Ringkas</label>
       <textarea name="isi" id="isiInput" required rows="3" class="input-modern"><?= clean($surat['isi']) ?></textarea>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Agenda</label>
+        <input type="date" name="tanggal_agenda" value="<?= clean($agendaSurat['tanggal']) ?>" class="input-modern">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">Keterangan Agenda</label>
+        <input type="text" name="keterangan_agenda" maxlength="500" value="<?= clean($agendaSurat['keterangan']) ?>" class="input-modern" placeholder="Agenda atau kegiatan terkait surat">
+      </div>
     </div>
 
     <div class="grid sm:grid-cols-2 gap-4">
