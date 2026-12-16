@@ -118,9 +118,9 @@ include __DIR__ . '/../includes/header.php';
       <div class="calendar-day-cell rounded-lg border p-2 sm:p-3 <?= $hariMerah ? 'bg-rose-50 border-rose-100' : ($adaAgenda ? 'bg-indigo-50 border-indigo-100' : 'bg-slate-50 border-slate-100') ?>">
         <span class="calendar-day-number font-semibold <?= $hariMerah ? 'calendar-holiday' : ($adaAgenda ? 'text-indigo-700' : 'text-slate-600') ?>"><?= $nomorHari ?></span>
         <?php if ($isHoliday): ?><p class="calendar-holiday-name" title="<?= clean($hariLibur[$kunci]) ?>"><?= clean($hariLibur[$kunci]) ?></p><?php endif; ?>
-        <?php foreach ($agendaPerTanggal[$kunci] ?? [] as $itemAgenda): ?>
+        <?php foreach ($agendaPerTanggal[$kunci] ?? [] as $nomorUrut => $itemAgenda): ?>
         <?php $tooltipAgenda = $itemAgenda['perihal'] ?: 'Perihal tidak tersedia'; ?>
-        <p class="mt-1 text-xs font-medium text-indigo-700 break-words" title="<?= clean($tooltipAgenda) ?>"><i class="fa-solid fa-calendar-check mr-1"></i><?= clean($itemAgenda['keterangan'] !== '' ? $itemAgenda['keterangan'] : 'Agenda surat masuk') ?></p>
+        <p class="mt-1 text-xs font-medium text-indigo-700 break-words" title="<?= clean($tooltipAgenda) ?>"><span class="font-bold"><?= $nomorUrut + 1 ?>.</span> <i class="fa-solid fa-calendar-check mr-1"></i><?= clean($itemAgenda['keterangan'] !== '' ? $itemAgenda['keterangan'] : 'Agenda surat masuk') ?></p>
         <?php endforeach; ?>
       </div>
     <?php endfor; ?>
@@ -129,3 +129,4 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
