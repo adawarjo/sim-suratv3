@@ -101,6 +101,7 @@ include __DIR__ . '/../includes/header.php';
       <textarea name="isi" id="isiInput" required rows="3" class="input-modern"><?= clean($surat['isi']) ?></textarea>
     </div>
 
+    <p class="text-sm text-slate-500">Apabila ada agenda rapat silahkan isi dibawah ini.</p>
     <div class="grid sm:grid-cols-2 gap-4">
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Agenda</label>
@@ -173,4 +174,5 @@ initTemplatePerihal(
 );
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

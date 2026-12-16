@@ -3,16 +3,38 @@ require_once __DIR__ . '/../config/config.php';
 requireModuleAccess($pdo, 'disposisi');
 $pageTitle = 'Disposisi';
 
-$q = trim($_GET['q'] ?? '');
+$noAgenda = trim($_GET['no_agenda'] ?? '');
+$noSurat = trim($_GET['no_surat'] ?? '');
+$asalSurat = trim($_GET['asal_surat'] ?? '');
+$perihal = trim($_GET['perihal'] ?? '');
+$tujuan = trim($_GET['tujuan'] ?? '');
+$isiDisposisi = trim($_GET['isi_disposisi'] ?? '');
+$tglDiterima = trim($_GET['tgl_diterima'] ?? '');
+$tahun = isset($_GET['tahun']) ? trim($_GET['tahun']) : date('Y');
 $status = trim($_GET['status'] ?? '');
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 10;
 
 $where = [];
 $params = [];
-if ($q !== '') {
-    $where[] = "(d.tujuan LIKE ? OR d.isi_disposisi LIKE ? OR sm.no_surat LIKE ? OR sm.asal_surat LIKE ?)";
-    array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
+foreach ([
+    'no_agenda' => ['CAST(sm.no_agenda AS CHAR)', $noAgenda],
+    'no_surat' => ['sm.no_surat', $noSurat],
+    'asal_surat' => ['sm.asal_surat', $asalSurat],
+    'perihal' => ['sm.isi', $perihal],
+    'tujuan' => ['d.tujuan', $tujuan],
+    'isi_disposisi' => ['d.isi_disposisi', $isiDisposisi],
+    'tgl_diterima' => ['sm.tgl_diterima', $tglDiterima],
+] as [$kolom, $nilai]) {
+    if ($nilai !== '') {
+        $pola = '%' . strtr($nilai, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $where[] = "$kolom LIKE ? ESCAPE '!'";
+        $params[] = $pola;
+    }
+}
+if ($tahun !== '') {
+    $where[] = 'd.tahun = ?';
+    $params[] = $tahun;
 }
 if ($status === 'terlambat') {
     $where[] = "d.status = 'Proses' AND d.batas_waktu < CURDATE()";
@@ -39,18 +61,34 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="card p-5 mb-5">
-  <form method="GET" class="flex flex-col sm:flex-row gap-3">
-    <div class="relative flex-1">
-      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-      <input type="text" name="q" value="<?= clean($q) ?>" placeholder="Cari tujuan, isi disposisi, no. surat..." class="input-modern pl-9">
+  <form method="GET" class="flex flex-col gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <input type="text" name="no_agenda" value="<?= clean($noAgenda) ?>" placeholder="No. agenda" class="input-modern">
+      <input type="text" name="no_surat" value="<?= clean($noSurat) ?>" placeholder="No. surat" class="input-modern">
+      <input type="text" name="asal_surat" value="<?= clean($asalSurat) ?>" placeholder="Asal surat" class="input-modern">
+      <input type="text" name="perihal" value="<?= clean($perihal) ?>" placeholder="Perihal surat" class="input-modern">
+      <input type="text" name="tujuan" value="<?= clean($tujuan) ?>" placeholder="Tujuan disposisi" class="input-modern">
+      <input type="text" name="isi_disposisi" value="<?= clean($isiDisposisi) ?>" placeholder="Isi disposisi" class="input-modern">
+      <input type="date" name="tgl_diterima" value="<?= clean($tglDiterima) ?>" class="input-modern" aria-label="Tanggal diterima">
+      <select name="tahun" class="input-modern">
+        <option value="">Semua Tahun</option>
+        <?php foreach ($pdo->query("SELECT DISTINCT tahun FROM tbl_disposisi ORDER BY tahun DESC")->fetchAll(PDO::FETCH_COLUMN) as $t): ?>
+          <option value="<?= clean($t) ?>" <?= $tahun === $t ? 'selected' : '' ?>><?= clean($t) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <select name="status" class="input-modern">
+        <option value="">Semua Status</option>
+        <option value="proses" <?= $status==='proses'?'selected':'' ?>>Dalam Proses</option>
+        <option value="terlambat" <?= $status==='terlambat'?'selected':'' ?>>Terlambat</option>
+        <option value="selesai" <?= $status==='selesai'?'selected':'' ?>>Selesai</option>
+      </select>
     </div>
-    <select name="status" class="input-modern sm:w-48" onchange="this.form.submit()">
-      <option value="">Semua Status</option>
-      <option value="proses" <?= $status==='proses'?'selected':'' ?>>Dalam Proses</option>
-      <option value="terlambat" <?= $status==='terlambat'?'selected':'' ?>>Terlambat</option>
-      <option value="selesai" <?= $status==='selesai'?'selected':'' ?>>Selesai</option>
-    </select>
-    <button type="submit" class="btn btn-secondary">Cari</button>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
+      <?php if ($noAgenda !== '' || $noSurat !== '' || $asalSurat !== '' || $perihal !== '' || $tujuan !== '' || $isiDisposisi !== '' || $tglDiterima !== '' || $tahun !== '' || $status !== ''): ?>
+        <a href="<?= BASE_URL ?>/disposisi/index.php" class="btn btn-outline">Reset</a>
+      <?php endif; ?>
+    </div>
   </form>
 </div>
 
@@ -152,8 +190,19 @@ include __DIR__ . '/../includes/header.php';
     <?php endif; ?>
   </div>
 
-  <?= renderPaginationBar($pg, $totalRows, ['q' => $q, 'status' => $status]) ?>
+  <?= renderPaginationBar($pg, $totalRows, [
+      'no_agenda' => $noAgenda,
+      'no_surat' => $noSurat,
+      'asal_surat' => $asalSurat,
+      'perihal' => $perihal,
+      'tujuan' => $tujuan,
+      'isi_disposisi' => $isiDisposisi,
+      'tgl_diterima' => $tglDiterima,
+      'tahun' => $tahun,
+      'status' => $status,
+  ]) ?>
 </div>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>
+
 

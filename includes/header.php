@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<section class="text-left border-b border-slate-100 pb-2.5 mb-2.5 last:border-0 last:pb-0 last:mb-0"><h3 class="text-sm font-semibold text-slate-800">v' . clean($entri['versi']) . ' - ' . clean($entri['judul']) . '</h3>' . $butir . '</section>';
   }, $changelogLogin)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
   Swal.fire({
-    title: 'Pembaruan Terbaru',
+    title: 'Apa yang Baru?',
     html: '<div class="max-h-[55vh] overflow-y-auto pr-1">' + updateHtml + '</div><p class="mt-4 text-sm"><a class="text-indigo-600 font-medium hover:underline" href="<?= BASE_URL ?>/pengaturan/riwayat_versi.php">Lihat selengkapnya di Riwayat Versi</a></p>',
     confirmButtonText: 'Mengerti',
     confirmButtonColor: '#4f46e5',
@@ -138,5 +138,6 @@ document.addEventListener('DOMContentLoaded', function () {
     <?php endif; ?>
 
     <main class="flex-1 px-4 sm:px-6 py-5">
+
 
 
