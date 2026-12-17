@@ -61,7 +61,7 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="card p-5 mb-5">
-  <form method="GET" class="flex flex-col gap-3">
+  <form id="formPencarianDisposisi" method="GET" action="<?= BASE_URL ?>/disposisi/index.php" class="flex flex-col gap-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
       <input type="text" name="no_agenda" value="<?= clean($noAgenda) ?>" placeholder="No. agenda" class="input-modern">
       <input type="text" name="no_surat" value="<?= clean($noSurat) ?>" placeholder="No. surat" class="input-modern">
@@ -90,6 +90,7 @@ include __DIR__ . '/../includes/header.php';
       <?php endif; ?>
     </div>
   </form>
+  <p class="mt-2 text-xs text-slate-400">Pencarian diperbarui otomatis saat Anda mengetik atau mengubah filter.</p>
 </div>
 
 <div class="card p-5">
@@ -203,6 +204,26 @@ include __DIR__ . '/../includes/header.php';
   ]) ?>
 </div>
 
+<script>
+(() => {
+  const form = document.getElementById('formPencarianDisposisi');
+  if (!form) return;
+
+  let timer;
+  const cariOtomatis = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => form.requestSubmit(), 350);
+  };
+
+  form.querySelectorAll('input[type="text"], input[type="date"]').forEach((input) => {
+    input.addEventListener('input', cariOtomatis);
+    input.addEventListener('change', cariOtomatis);
+  });
+  form.querySelectorAll('select').forEach((select) => {
+    select.addEventListener('change', () => form.requestSubmit());
+  });
+})();
+</script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 
 
