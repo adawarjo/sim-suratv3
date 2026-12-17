@@ -50,6 +50,7 @@ function pecahRentangSkipOtomatis(PDO $pdo, $table) {
 }
 
 $hariIni = date('Y-m-d');
+$tahunAgenda = tahunAgendaAktif($pdo);
 $modulSkip = [
     'surat_keluar' => ['table' => 'tbl_surat_keluar', 'label' => 'Surat Keluar'],
     'surat_keluar_sp' => ['table' => 'tbl_surat_keluar_sp', 'label' => 'Surat Keluar SPPD'],
@@ -78,12 +79,12 @@ foreach ($modulSkip as $modul => $cfg) {
         }
 
         $jumlah = max(1, min(100, (int)$setting['jumlah']));
-        $hasil = skipNomorAgendaPerBaris($pdo, $cfg['table'], date('Y'), $jumlah, 'Skip otomatis harian (' . $hariIni . ')', 0);
+        $hasil = skipNomorAgendaPerBaris($pdo, $cfg['table'], $tahunAgenda, $jumlah, 'Skip otomatis harian (' . $hariIni . ')', 0);
         $upd = $pdo->prepare("UPDATE tbl_pengaturan_skip_otomatis SET terakhir_dijalankan = ? WHERE modul = ?");
         $upd->execute([$hariIni, $modul]);
         $pdo->commit();
 
-        echo $cfg['label'] . ": skip agenda {$hasil['dari']}-{$hasil['sampai']} ($jumlah nomor), tahun " . date('Y') . ".\n";
+        echo $cfg['label'] . ": skip agenda {$hasil['dari']}-{$hasil['sampai']} ($jumlah nomor), tahun $tahunAgenda.\n";
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         fwrite(STDERR, $cfg['label'] . ': gagal: ' . $e->getMessage() . "\n");

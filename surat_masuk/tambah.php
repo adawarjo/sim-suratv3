@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/config.php';
 requireModuleAccess($pdo, 'surat_masuk');
 $pageTitle = 'Tambah Surat Masuk';
+$tahunAgenda = tahunAgendaAktif($pdo);
 
 if (isset($_GET['cek_no_surat'])) {
     header('Content-Type: application/json; charset=utf-8');
@@ -61,7 +62,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="grid sm:grid-cols-2 gap-4">
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">Tahun</label>
-        <input type="text" name="tahun" required maxlength="4" value="<?= date('Y') ?>" class="input-modern">
+        <input type="text" name="tahun" required maxlength="4" value="<?= clean($tahunAgenda) ?>" class="input-modern">
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">No. Surat</label>

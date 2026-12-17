@@ -44,13 +44,24 @@ function nomorAgendaBerikutnya(PDO $pdo, $tabel, $tahun) {
     return ((int)($row['mx'] ?? 0)) + 1;
 }
 
+/** Tahun agenda yang dipakai sebagai nilai awal formulir dan filter daftar. */
+function tahunAgendaAktif(PDO $pdo) {
+    try {
+        $tahun = $pdo->query("SELECT tahun_aktif FROM tbl_pengaturan_nomor WHERE id = 1")->fetchColumn();
+        if ($tahun && preg_match('/^\\d{4}$/', (string)$tahun)) return (string)$tahun;
+    } catch (Throwable $e) {
+        // Instalasi lama tetap memakai tahun kalender sampai migrasi dijalankan.
+    }
+    return date('Y');
+}
+
 /* ==========================================================
- *  FITUR "LEWATI NOMOR AGENDA" — TANPA TABEL TAMBAHAN
+ *  FITUR "LEWATI NOMOR AGENDA" â€” TANPA TABEL TAMBAHAN
  * ==========================================================
  * Nomor yang sengaja dilewati (mis. sudah dipakai manual di buku
  * agenda fisik) dicatat dengan menyisipkan baris-baris "penanda" ke
  * tabel surat itu sendiri (tbl_surat_masuk/tbl_surat_keluar/
- * tbl_surat_keluar_sp) — memakai kolom yang SUDAH ADA, tanpa tabel
+ * tbl_surat_keluar_sp) â€” memakai kolom yang SUDAH ADA, tanpa tabel
  * atau kolom baru apa pun. Setiap nomor agenda yang dilewati disimpan
  * sebagai satu baris penanda tersendiri.
  *   - `isi` diisi nilai penanda khusus (SKIP_MARKER) persis, sehingga
@@ -60,7 +71,7 @@ function nomorAgendaBerikutnya(PDO $pdo, $tabel, $tahun) {
  * Baris penanda ini otomatis tersembunyi dari semua tampilan daftar
  * surat normal (lihat filter `isi != SKIP_MARKER`), tapi TETAP bisa
  * diedit seperti surat biasa lewat form edit (mis. bila ternyata
- * nomor tsb ingin dipakai untuk surat sungguhan) — cukup buka lewat
+ * nomor tsb ingin dipakai untuk surat sungguhan) â€” cukup buka lewat
  * widget "Riwayat Lewati Nomor Terakhir" di bawah tabel.
  */
 define('SKIP_MARKER', '[DILEWATI]');
@@ -71,11 +82,12 @@ define('SKIP_MARKER', '[DILEWATI]');
  *         'keluar' (kolom tujuan/tgl_catat, dipakai juga untuk SPPD).
  * Mengembalikan array ['dari','sampai','jumlah','berikutnya'].
  */
-function skipNomorAgenda(PDO $pdo, $sourceTable, $jenis, $tahun, $jumlah, $keterangan, $idUser) {
+function skipNomorAgenda(PDO $pdo, $sourceTable, $jenis, $tahun, $jumlah, $keterangan, $idUser, $tanggal = null) {
     $jumlah = max(1, (int)$jumlah);
     $dari = nomorAgendaBerikutnya($pdo, $sourceTable, $tahun);
     $sampai = $dari + $jumlah - 1;
     $today = date('Y-m-d');
+    $tanggal = $tanggal ?: $today;
 
     if ($jenis === 'masuk') {
         $stmt = $pdo->prepare("INSERT INTO `$sourceTable`
@@ -92,9 +104,9 @@ function skipNomorAgenda(PDO $pdo, $sourceTable, $jenis, $tahun, $jumlah, $keter
         if ($keterangan !== '') $ringkasan .= " Alasan: $keterangan";
 
         if ($jenis === 'masuk') {
-            $stmt->execute([$agenda, $tahun, '-', '-', SKIP_MARKER, '', '', $today, $today, '', $ringkasan, $idUser]);
+            $stmt->execute([$agenda, $tahun, '-', '-', SKIP_MARKER, '', '', $tanggal, $tanggal, '', $ringkasan, $idUser]);
         } else {
-            $stmt->execute([$agenda, $tahun, '-', '-', SKIP_MARKER, '', $today, $today, '', $ringkasan, $idUser]);
+            $stmt->execute([$agenda, $tahun, '-', '-', SKIP_MARKER, '', $tanggal, $today, '', $ringkasan, $idUser]);
         }
     }
 
@@ -184,13 +196,13 @@ function normalisasiRentangSkipLama(PDO $pdo, $sourceTable) {
 }
 
 /** Ambil riwayat skip manual maupun otomatis, diurutkan dari tanggal terbaru. */
-function riwayatSkipNomor(PDO $pdo, $sourceTable, $limit = 5) {
+function riwayatSkipNomor(PDO $pdo, $sourceTable, $limit = 5, $offset = 0) {
     normalisasiRentangSkipLama($pdo, $sourceTable);
     $stmt = $pdo->prepare("SELECT s.*, u.nama as nama_user FROM `$sourceTable` s
         LEFT JOIN tbl_user u ON u.id_user = s.id_user
         WHERE BINARY s.isi = BINARY ?
         ORDER BY s.tahun DESC, s.tgl_surat DESC, s.no_agenda DESC
-        LIMIT " . (int)$limit);
+        LIMIT " . (int)$limit . " OFFSET " . (int)$offset);
     $stmt->execute([SKIP_MARKER]);
     $rows = $stmt->fetchAll();
     foreach ($rows as &$row) {
@@ -266,18 +278,18 @@ function mimeTypeFromExt($ext) {
 }
 
 /**
- * Upload file ke server LOKAL seperti biasa (uploadFile()), lalu — bila
- * integrasi Google Drive aktif — coba cadangkan juga ke Drive secara
+ * Upload file ke server LOKAL seperti biasa (uploadFile()), lalu â€” bila
+ * integrasi Google Drive aktif â€” coba cadangkan juga ke Drive secara
  * best-effort. Selalu mengembalikan array lengkap; jika Drive gagal/
  * nonaktif, field gdrive_file_id/gdrive_link tetap null tanpa mengganggu
  * penyimpanan lokal yang sudah berhasil.
  *
  * Bila opsi "Hanya Simpan di Google Drive" AKTIF dan upload ke Drive
- * BERHASIL, file fisik di server dihapus (hemat ruang hosting) — kolom
+ * BERHASIL, file fisik di server dihapus (hemat ruang hosting) â€” kolom
  * `file` di database TETAP diisi nama file aslinya (untuk keperluan
  * ikon/nama tampilan), halaman detail otomatis memeriksa keberadaan
  * fisik file sebelum menampilkan tautan lokal. Sebagai jaring pengaman,
- * bila upload ke Drive GAGAL, file lokal SELALU tetap disimpan — tidak
+ * bila upload ke Drive GAGAL, file lokal SELALU tetap disimpan â€” tidak
  * pernah menghapus satu-satunya salinan yang ada.
  *
  * @return array{file: string, gdrive_file_id: ?string, gdrive_link: ?string}
@@ -438,7 +450,7 @@ function ambilDataLaporan(PDO $pdo, $jenis, $tahun, $bulan) {
         $sql .= " ORDER BY d.id_disposisi ASC";
     } elseif ($jenis === 'surat_masuk_disposisi') {
         // Gabungan: surat masuk BESERTA isi disposisinya (hanya surat yang
-        // sudah punya disposisi — 1 baris per disposisi, karena satu surat
+        // sudah punya disposisi â€” 1 baris per disposisi, karena satu surat
         // bisa didisposisikan ke lebih dari satu tujuan/pejabat).
         $sql = "SELECT sm.no_agenda, sm.no_surat, sm.asal_surat AS pihak, sm.isi AS perihal, sm.tgl_diterima AS tanggal, sm.kode, d.sifat, d.status, d.isi_disposisi, d.tujuan AS disposisi_tujuan
                 FROM tbl_surat_masuk sm
@@ -470,7 +482,7 @@ function pdfText($str) {
  * versi aplikasi naik, URL file ikut berubah, sehingga browser MAUPUN
  * cache di level hosting (banyak shared hosting/LiteSpeed mengaktifkan
  * browser-caching agresif secara default lewat .htaccess) dipaksa
- * mengambil file baru — tidak lagi bergantung pada kadaluarsa cache yang
+ * mengambil file baru â€” tidak lagi bergantung pada kadaluarsa cache yang
  * tidak bisa kita kontrol dari sisi aplikasi.
  */
 function assetUrl($path) {
@@ -499,7 +511,7 @@ function getPengaturanCetak(PDO $pdo) {
             'margin_kanan' => (float)$row['margin_kanan'],
         ];
     } catch (Throwable $e) {
-        return $default; // Tabel belum ada (instalasi lama belum migrasi) — pakai default
+        return $default; // Tabel belum ada (instalasi lama belum migrasi) â€” pakai default
     }
 }
 
@@ -543,7 +555,7 @@ function buildGdriveClient(array $cfg): GoogleDriveClient {
 
     if ($cfg['auth_method'] === 'oauth') {
         if (!$cfg['client_id'] || !$cfg['oauth_file']) {
-            throw new Exception('Pengaturan OAuth belum lengkap — hubungkan akun Google terlebih dahulu.');
+            throw new Exception('Pengaturan OAuth belum lengkap â€” hubungkan akun Google terlebih dahulu.');
         }
         $raw = file_get_contents(GDRIVE_CREDENTIAL_DIR . $cfg['oauth_file']);
         if (str_starts_with(trim($raw), '<?php')) {
@@ -552,7 +564,7 @@ function buildGdriveClient(array $cfg): GoogleDriveClient {
         }
         $data = json_decode($raw, true);
         if (!$data || empty($data['client_secret']) || empty($data['refresh_token'])) {
-            throw new Exception('File token OAuth tidak valid atau rusak — hubungkan ulang akun Google.');
+            throw new Exception('File token OAuth tidak valid atau rusak â€” hubungkan ulang akun Google.');
         }
         return GoogleDriveClient::withOAuth($cfg['client_id'], $data['client_secret'], $data['refresh_token'], $cfg['folder_id']);
     }
@@ -564,7 +576,7 @@ function buildGdriveClient(array $cfg): GoogleDriveClient {
 }
 
 /**
- * Coba upload file ke Google Drive secara best-effort — TIDAK PERNAH
+ * Coba upload file ke Google Drive secara best-effort â€” TIDAK PERNAH
  * melempar exception ke pemanggil (form tambah/edit surat tetap berhasil
  * disimpan meski Drive gagal/nonaktif). Mengembalikan null bila gagal
  * atau fitur nonaktif, atau array ['id'=>..,'link'=>..] bila berhasil.
@@ -587,7 +599,7 @@ function cobaUploadKeGdrive(PDO $pdo, string $localFilePath, string $fileName, s
 }
 
 /**
- * Coba hapus file dari Google Drive secara best-effort — TIDAK PERNAH
+ * Coba hapus file dari Google Drive secara best-effort â€” TIDAK PERNAH
  * melempar exception ke pemanggil (proses hapus/edit surat di server
  * TETAP berhasil meski hapus di Drive gagal, mis. token kedaluwarsa,
  * file sudah terhapus manual sebelumnya, dsb). Dipanggil saat surat
@@ -602,7 +614,7 @@ function cobaHapusDariGdrive(PDO $pdo, ?string $gdriveFileId) {
         $client = buildGdriveClient($cfg);
         $client->deleteFile($gdriveFileId);
     } catch (Throwable $e) {
-        // Diamkan — kegagalan hapus di Drive tidak boleh mengganggu proses
+        // Diamkan â€” kegagalan hapus di Drive tidak boleh mengganggu proses
         // hapus/edit surat yang sedang berjalan. File lokal sudah pasti
         // terhapus terlepas dari hasil ini.
     }
@@ -614,7 +626,7 @@ function cobaHapusDariGdrive(PDO $pdo, ?string $gdriveFileId) {
 
 /**
  * Ambil alamat IP klien. Mengutamakan REMOTE_ADDR (nilai yang bisa
- * dipercaya, tidak bisa dipalsukan klien) — header semacam X-Forwarded-For
+ * dipercaya, tidak bisa dipalsukan klien) â€” header semacam X-Forwarded-For
  * TIDAK dipakai karena bisa dipalsukan bebas oleh siapa pun tanpa proxy
  * tepercaya yang mengatur ulang header tersebut, dan aplikasi ini tidak
  * (belum) berada di belakang reverse proxy yang terverifikasi.
@@ -625,7 +637,7 @@ function getClientIp() {
 
 /**
  * Cek apakah pencatatan Log Aktivitas sedang aktif. Default AKTIF (fail-open)
- * bila tabel pengaturan belum ada (instalasi lama belum migrasi) — sesuai
+ * bila tabel pengaturan belum ada (instalasi lama belum migrasi) â€” sesuai
  * perilaku sebelum toggle ini ada.
  */
 function logAktivitasAktif(PDO $pdo) {
@@ -639,7 +651,7 @@ function logAktivitasAktif(PDO $pdo) {
 }
 
 /**
- * Catat aktivitas user ke tbl_log_aktivitas — dipanggil otomatis dari
+ * Catat aktivitas user ke tbl_log_aktivitas â€” dipanggil otomatis dari
  * requireModuleAccess() setiap kali user berhasil mengakses sebuah modul.
  * Dibuat best-effort (dibungkus try/catch): kegagalan mencatat log TIDAK
  * BOLEH menghentikan/mengganggu penggunaan aplikasi sama sekali.
@@ -678,7 +690,7 @@ function formatInlineMarkdown($text) {
 /**
  * Parser Markdown RINGAN, dibuat khusus mengikuti format CHANGELOG.md
  * aplikasi ini (## [versi] - Judul, ### Subjudul, - bullet, > catatan, ---
- * pemisah) — BUKAN parser Markdown umum. Dipakai oleh menu Riwayat Versi
+ * pemisah) â€” BUKAN parser Markdown umum. Dipakai oleh menu Riwayat Versi
  * agar isi CHANGELOG.md tampil rapi tanpa perlu library Markdown eksternal.
  */
 function renderChangelogHtml($markdown) {
@@ -815,15 +827,15 @@ function paginationRange($current, $total, $delta = 1) {
  * sebagai HTML siap pakai. $baseQuery adalah associative array parameter
  * query selain 'page' yang perlu dipertahankan (mis. q, tahun, status).
  */
-function renderPaginationBar($pg, $totalRows, $baseQuery = []) {
+function renderPaginationBar($pg, $totalRows, $baseQuery = [], $pageParam = 'page') {
     if ($pg['totalPages'] <= 1) return '';
 
     $current = $pg['currentPage'];
     $total = $pg['totalPages'];
 
-    $buildUrl = function ($page) use ($baseQuery) {
+    $buildUrl = function ($page) use ($baseQuery, $pageParam) {
         $params = $baseQuery;
-        $params['page'] = $page;
+        $params[$pageParam] = $page;
         return '?' . http_build_query($params);
     };
 
@@ -860,7 +872,7 @@ function renderPaginationBar($pg, $totalRows, $baseQuery = []) {
             $html .= '<input type="hidden" name="' . htmlspecialchars($k) . '" value="' . htmlspecialchars($v) . '">';
         }
         $html .= '<span class="text-slate-400 whitespace-nowrap">Ke halaman</span>';
-        $html .= '<input type="number" name="page" min="1" max="' . $total . '" value="' . $current . '" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center text-sm">';
+        $html .= '<input type="number" name="' . htmlspecialchars($pageParam) . '" min="1" max="' . $total . '" value="' . $current . '" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center text-sm">';
         $html .= '<button type="submit" class="btn btn-sm btn-outline">Ke</button>';
         $html .= '</form>';
     }

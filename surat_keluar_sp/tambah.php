@@ -3,7 +3,8 @@ require_once __DIR__ . '/../config/config.php';
 requireModuleAccess($pdo, 'surat_keluar_sp');
 $pageTitle = 'Tambah Surat Keluar SPPD';
 $klasifikasi = $pdo->query("SELECT kode, nama FROM tbl_klasifikasi ORDER BY kode")->fetchAll();
-$nomorBerikutnyaPreview = nomorAgendaBerikutnya($pdo, 'tbl_surat_keluar_sp', date('Y'));
+$tahunAgenda = tahunAgendaAktif($pdo);
+$nomorBerikutnyaPreview = nomorAgendaBerikutnya($pdo, 'tbl_surat_keluar_sp', $tahunAgenda);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrfCheck();
@@ -34,12 +35,12 @@ include __DIR__ . '/../includes/header.php';
     <div class="grid sm:grid-cols-2 gap-4">
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">Tahun</label>
-        <input type="text" name="tahun" id="tahunInput" required maxlength="4" value="<?= date('Y') ?>" class="input-modern">
+        <input type="text" name="tahun" id="tahunInput" required maxlength="4" value="<?= clean($tahunAgenda) ?>" class="input-modern">
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">No. Surat</label>
         <input type="text" name="no_surat" id="noSuratInput" required class="input-modern" placeholder="mis. 090/SPPD/2026">
-        <p class="text-xs text-slate-400 mt-1">Terisi otomatis: <b>kode klasifikasi / no. agenda / tahun</b> — bisa diedit manual.</p>
+        <p class="text-xs text-slate-400 mt-1">Terisi otomatis: <b>kode klasifikasi / no. agenda / tahun</b> â€” bisa diedit manual.</p>
       </div>
     </div>
 

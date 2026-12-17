@@ -8,7 +8,7 @@ $noSurat = trim($_GET['no_surat'] ?? '');
 $tujuan = trim($_GET['tujuan'] ?? '');
 $perihal = trim($_GET['perihal'] ?? '');
 $tglSurat = trim($_GET['tgl_surat'] ?? '');
-$tahun = isset($_GET['tahun']) ? trim($_GET['tahun']) : date('Y');
+$tahun = isset($_GET['tahun']) ? trim($_GET['tahun']) : tahunAgendaAktif($pdo);
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 10;
 
@@ -42,9 +42,15 @@ $data = $stmt->fetchAll();
 
 $tahunList = $pdo->query("SELECT DISTINCT tahun FROM tbl_surat_keluar_sp ORDER BY tahun DESC")->fetchAll(PDO::FETCH_COLUMN);
 
-$tahunAktif = $tahun !== '' ? $tahun : date('Y');
+$tahunAktif = $tahun !== '' ? $tahun : tahunAgendaAktif($pdo);
 $nomorBerikutnya = nomorAgendaBerikutnya($pdo, 'tbl_surat_keluar_sp', $tahunAktif);
-$riwayatSkip = riwayatSkipNomor($pdo, 'tbl_surat_keluar_sp', 5);
+$skipPerPage = 10;
+$skipPage = max(1, (int)($_GET['skip_page'] ?? 1));
+normalisasiRentangSkipLama($pdo, 'tbl_surat_keluar_sp');
+$skipTotal = (int)$pdo->query("SELECT COUNT(*) FROM tbl_surat_keluar_sp WHERE BINARY isi = BINARY " . $pdo->quote(SKIP_MARKER))->fetchColumn();
+$skipPg = paginate($skipTotal, $skipPerPage, $skipPage);
+$skipPage = $skipPg['currentPage'];
+$riwayatSkip = riwayatSkipNomor($pdo, 'tbl_surat_keluar_sp', $skipPerPage, $skipPg['offset']);
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -155,29 +161,39 @@ include __DIR__ . '/../includes/header.php';
 <?php if ($riwayatSkip): ?>
 <div class="card p-5 mt-5">
   <h3 class="font-semibold text-slate-800 mb-3 text-sm"><i class="fa-regular fa-clock text-slate-400"></i> Riwayat Lewati Nomor Terakhir</h3>
-  <div class="space-y-2">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm table-modern">
+      <thead><tr class="text-left">
+        <th class="py-2.5 px-3 rounded-l-lg">Agenda</th>
+        <th class="py-2.5 px-3">Tahun</th>
+        <th class="py-2.5 px-3">Tanggal</th>
+        <th class="py-2.5 px-3">Pengguna</th>
+        <th class="py-2.5 px-3">Keterangan</th>
+        <th class="py-2.5 px-3 rounded-r-lg text-right">Aksi</th>
+      </tr></thead>
+      <tbody class="divide-y divide-slate-100">
     <?php foreach ($riwayatSkip as $r): ?>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm border-b border-slate-50 last:border-0 pb-3 last:pb-0">
-        <div class="min-w-0">
-          <span class="font-medium text-slate-700">Agenda #<?= $r['no_agenda'] ?></span>
-          <span class="text-slate-400"> (<?= clean($r['tahun']) ?>)</span>
-          <p class="text-xs text-slate-500 mt-0.5"><?= clean($r['keterangan']) ?></p>
-          <p class="text-xs text-slate-400 mt-1 sm:hidden"><?= clean($r['nama_user'] ?? '-') ?> &middot; <?= tanggalIndo($r['tgl_surat']) ?></p>
-        </div>
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div class="hidden sm:block text-xs text-slate-400 whitespace-nowrap text-right">
-            <?= clean($r['nama_user'] ?? '-') ?> &middot; <?= tanggalIndo($r['tgl_surat']) ?>
-          </div>
-          <a href="<?= BASE_URL ?>/surat_keluar_sp/edit.php?id=<?= $r['id_surat'] ?>" class="btn btn-sm btn-outline flex-1 sm:flex-none justify-center" title="Isi surat sungguhan untuk nomor ini"><i class="fa-solid fa-pen"></i> Isi</a>
-          <form method="POST" action="<?= BASE_URL ?>/surat_keluar_sp/hapus.php" class="form-hapus shrink-0" onsubmit="return confirmDelete(this, 'Nomor yang sebelumnya dilewati akan bisa dipakai lagi oleh surat berikutnya.')">
+      <tr>
+        <td class="py-2.5 px-3 font-medium text-slate-700">#<?= $r['no_agenda'] ?></td>
+        <td class="py-2.5 px-3"><?= clean($r['tahun']) ?></td>
+        <td class="py-2.5 px-3 whitespace-nowrap"><?= tanggalIndo($r['tgl_surat']) ?></td>
+        <td class="py-2.5 px-3"><?= clean($r['nama_user'] ?? '-') ?></td>
+        <td class="py-2.5 px-3"><?= clean($r['keterangan']) ?></td>
+        <td class="py-2.5 px-3"><div class="flex justify-end gap-1.5">
+          <a href="<?= BASE_URL ?>/surat_keluar_sp/edit.php?id=<?= $r['id_surat'] ?>" class="btn btn-sm btn-outline" title="Isi surat sungguhan untuk nomor ini"><i class="fa-solid fa-pen"></i> Isi</a>
+          <form method="POST" action="<?= BASE_URL ?>/surat_keluar_sp/hapus.php" class="form-hapus" onsubmit="return confirmDelete(this, 'Nomor yang sebelumnya dilewati akan bisa dipakai lagi oleh surat berikutnya.')">
             <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
             <input type="hidden" name="id" value="<?= $r['id_surat'] ?>">
             <button type="submit" class="btn btn-sm btn-danger" title="Hapus riwayat ini"><i class="fa-regular fa-trash-can"></i></button>
           </form>
-        </div>
-      </div>
+        </div></td>
+      </tr>
     <?php endforeach; ?>
+      </tbody>
+    </table>
   </div>
+  <?php $skipQuery = $_GET; unset($skipQuery['skip_page']); ?>
+  <?= renderPaginationBar($skipPg, $skipTotal, $skipQuery, 'skip_page') ?>
 </div>
 <?php endif; ?>
 
@@ -191,6 +207,10 @@ include __DIR__ . '/../includes/header.php';
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">Tahun</label>
         <input type="text" name="tahun" required maxlength="4" value="<?= clean($tahunAktif) ?>" class="input-modern">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Surat</label>
+        <input type="date" name="tanggal" required value="<?= date('Y-m-d') ?>" class="input-modern">
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">Jumlah Nomor yang Dilewati</label>

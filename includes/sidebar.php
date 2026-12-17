@@ -4,7 +4,7 @@ $currentDir = basename(dirname($_SERVER['SCRIPT_NAME']));
 function navActive($dir, $targets) {
     return in_array($dir, (array)$targets) ? 'active' : '';
 }
-// Daftar folder modul (sesuai config.php) — dipakai untuk memastikan Dashboard
+// Daftar folder modul (sesuai config.php) â€” dipakai untuk memastikan Dashboard
 // HANYA aktif di root index.php, bukan index.php milik modul lain
 // (surat_masuk/index.php, klasifikasi/index.php, dst juga bernama "index.php").
 $moduleDirs = ['auth', 'surat_masuk', 'surat_keluar', 'surat_keluar_sp', 'disposisi', 'kalender', 'klasifikasi', 'instansi', 'users', 'backup'];
@@ -109,6 +109,9 @@ $pengaturanAktif = $currentDir === 'pengaturan' && basename($_SERVER['SCRIPT_NAM
         <i class="fa-solid fa-chevron-down settings-menu-chevron transition-transform"></i>
       </summary>
       <div class="space-y-1">
+        <a href="<?= BASE_URL ?>/pengaturan/nomor.php" style="margin-left:.75rem" class="sidebar-link <?= basename($_SERVER['SCRIPT_NAME'])==='nomor.php' ? 'active' : '' ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-list-ol w-5 text-center"></i> Pengaturan Nomor Agenda
+        </a>
         <a href="<?= BASE_URL ?>/pengaturan/kertas.php" style="margin-left:.75rem" class="sidebar-link <?= basename($_SERVER['SCRIPT_NAME'])==='kertas.php' ? 'active' : '' ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
           <i class="fa-solid fa-ruler-combined w-5 text-center"></i> Pengaturan Kertas
         </a>
