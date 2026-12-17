@@ -60,7 +60,7 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="card p-5 mb-5">
-  <form method="GET" class="flex flex-col sm:flex-row gap-3">
+  <form id="formPencarianSuratMasuk" method="GET" action="<?= BASE_URL ?>/surat_masuk/index.php" class="flex flex-col sm:flex-row gap-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 flex-1">
       <input type="text" name="no_agenda" value="<?= clean($noAgenda) ?>" placeholder="No. agenda" class="input-modern">
       <input type="text" name="no_surat" value="<?= clean($noSurat) ?>" placeholder="No. surat" class="input-modern">
@@ -80,6 +80,7 @@ include __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <a href="<?= BASE_URL ?>/surat_masuk/tambah.php" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Surat</a>
   </form>
+  <p class="mt-2 text-xs text-slate-400">Pencarian diperbarui otomatis saat Anda mengetik atau memilih tanggal.</p>
 </div>
 
 <div class="card p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -100,6 +101,7 @@ include __DIR__ . '/../includes/header.php';
           <th class="py-2.5 px-3">No. Surat</th>
           <th class="py-2.5 px-3">Asal Surat</th>
           <th class="py-2.5 px-3">Perihal</th>
+          <th class="py-2.5 px-3">Tgl Surat</th>
           <th class="py-2.5 px-3">Tgl Diterima</th>
           <th class="py-2.5 px-3 text-center">Disposisi</th>
           <th class="py-2.5 px-3 rounded-r-lg text-right">Aksi</th>
@@ -112,6 +114,7 @@ include __DIR__ . '/../includes/header.php';
           <td class="py-2.5 px-3 font-medium text-slate-700"><?= clean($s['no_surat']) ?></td>
           <td class="py-2.5 px-3"><?= clean($s['asal_surat']) ?></td>
           <td class="py-2.5 px-3 max-w-xs truncate" title="<?= clean($s['isi']) ?>"><?= clean($s['isi']) ?></td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><?= tanggalIndo($s['tgl_surat']) ?></td>
           <td class="py-2.5 px-3 whitespace-nowrap"><?= tanggalIndo($s['tgl_diterima']) ?></td>
           <td class="py-2.5 px-3 text-center">
             <?php if ($s['jml_disposisi'] > 0): ?>
@@ -136,7 +139,7 @@ include __DIR__ . '/../includes/header.php';
         </tr>
         <?php endforeach; ?>
         <?php if (!$data): ?>
-        <tr><td colspan="7" class="py-10 text-center text-slate-400"><i class="fa-regular fa-folder-open text-2xl block mb-2"></i>Tidak ada data ditemukan.</td></tr>
+        <tr><td colspan="8" class="py-10 text-center text-slate-400"><i class="fa-regular fa-folder-open text-2xl block mb-2"></i>Tidak ada data ditemukan.</td></tr>
         <?php endif; ?>
       </tbody>
     </table>
@@ -157,6 +160,7 @@ include __DIR__ . '/../includes/header.php';
       </div>
       <p class="text-xs text-slate-500 mb-1"><i class="fa-regular fa-building w-4"></i> <?= clean($s['asal_surat']) ?></p>
       <p class="text-sm text-slate-700 mb-2 line-clamp-2"><?= clean($s['isi']) ?></p>
+      <p class="text-xs text-slate-400 mb-1"><i class="fa-regular fa-calendar w-4"></i> Tanggal surat <?= tanggalIndo($s['tgl_surat']) ?></p>
       <p class="text-xs text-slate-400 mb-3"><i class="fa-regular fa-calendar w-4"></i> Diterima <?= tanggalIndo($s['tgl_diterima']) ?></p>
       <div class="flex flex-wrap gap-1.5">
         <a href="<?= BASE_URL ?>/surat_masuk/detail.php?id=<?= $s['id_surat'] ?>" class="btn btn-sm btn-outline flex-1"><i class="fa-regular fa-eye"></i> Detail</a>
@@ -257,6 +261,24 @@ include __DIR__ . '/../includes/header.php';
   </div>
 </div>
 <script>
+(() => {
+  const form = document.getElementById('formPencarianSuratMasuk');
+  if (!form) return;
+
+  let timer;
+  const cariOtomatis = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => form.requestSubmit(), 350);
+  };
+
+  form.querySelectorAll('input[type="text"], input[type="date"]').forEach((input) => {
+    input.addEventListener('input', cariOtomatis);
+    input.addEventListener('change', cariOtomatis);
+  });
+
+  form.querySelector('select[name="tahun"]')?.addEventListener('change', () => form.requestSubmit());
+})();
+
 function openSkipModal() { document.getElementById('modalSkip').classList.remove('hidden'); }
 function closeSkipModal() { document.getElementById('modalSkip').classList.add('hidden'); }
 </script>

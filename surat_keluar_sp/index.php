@@ -56,14 +56,14 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="card p-5 mb-5">
-  <form method="GET" class="flex flex-col sm:flex-row gap-3">
+  <form id="formPencarianSuratKeluarSppd" method="GET" action="<?= BASE_URL ?>/surat_keluar_sp/index.php" class="flex flex-col sm:flex-row gap-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 flex-1">
       <input type="text" name="no_agenda" value="<?= clean($noAgenda) ?>" placeholder="No. agenda" class="input-modern">
       <input type="text" name="no_surat" value="<?= clean($noSurat) ?>" placeholder="No. surat" class="input-modern">
       <input type="text" name="tujuan" value="<?= clean($tujuan) ?>" placeholder="Tujuan surat" class="input-modern">
       <input type="text" name="perihal" value="<?= clean($perihal) ?>" placeholder="Perihal" class="input-modern">
       <input type="date" name="tgl_surat" value="<?= clean($tglSurat) ?>" class="input-modern" aria-label="Tanggal surat">
-      <select name="tahun" class="input-modern" onchange="this.form.submit()">
+      <select name="tahun" class="input-modern">
         <option value="">Semua Tahun</option>
         <?php foreach ($tahunList as $t): ?>
           <option value="<?= clean($t) ?>" <?= $tahun === $t ? 'selected' : '' ?>><?= clean($t) ?></option>
@@ -76,6 +76,7 @@ include __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <a href="<?= BASE_URL ?>/surat_keluar_sp/tambah.php" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah SPPD</a>
   </form>
+  <p class="mt-2 text-xs text-slate-400">Pencarian diperbarui otomatis saat Anda mengetik atau memilih tanggal.</p>
 </div>
 
 <div class="card p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -229,6 +230,23 @@ include __DIR__ . '/../includes/header.php';
   </div>
 </div>
 <script>
+(() => {
+  const form = document.getElementById('formPencarianSuratKeluarSppd');
+  if (!form) return;
+
+  let timer;
+  const cariOtomatis = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => form.requestSubmit(), 350);
+  };
+
+  form.querySelectorAll('input[type="text"], input[type="date"]').forEach((input) => {
+    input.addEventListener('input', cariOtomatis);
+    input.addEventListener('change', cariOtomatis);
+  });
+  form.querySelector('select[name="tahun"]')?.addEventListener('change', () => form.requestSubmit());
+})();
+
 function openSkipModal() { document.getElementById('modalSkip').classList.remove('hidden'); }
 function closeSkipModal() { document.getElementById('modalSkip').classList.add('hidden'); }
 </script>
