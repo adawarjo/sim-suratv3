@@ -4,10 +4,10 @@ $currentDir = basename(dirname($_SERVER['SCRIPT_NAME']));
 function navActive($dir, $targets) {
     return in_array($dir, (array)$targets) ? 'active' : '';
 }
-// Daftar folder modul (sesuai config.php) â€” dipakai untuk memastikan Dashboard
+// Daftar folder modul (sesuai config.php) — dipakai untuk memastikan Dashboard
 // HANYA aktif di root index.php, bukan index.php milik modul lain
 // (surat_masuk/index.php, klasifikasi/index.php, dst juga bernama "index.php").
-$moduleDirs = ['auth', 'surat_masuk', 'surat_keluar', 'surat_keluar_sp', 'disposisi', 'kalender', 'klasifikasi', 'instansi', 'users', 'backup'];
+$moduleDirs = ['auth', 'surat_masuk', 'surat_keluar', 'surat_keluar_sp', 'surat_keluar_sp_new', 'disposisi', 'kalender', 'klasifikasi', 'instansi', 'users', 'backup'];
 $isDashboard = ($current === 'index.php') && !in_array($currentDir, $moduleDirs);
 $currentRole = $_SESSION['user_level'] ?? 'staf';
 $masterDataAktif = $currentDir === 'klasifikasi' || $currentDir === 'instansi'
@@ -40,6 +40,11 @@ $pengaturanAktif = $currentDir === 'pengaturan' && basename($_SERVER['SCRIPT_NAM
     <?php if (bolehAksesModul($pdo, $currentRole, 'surat_masuk')): ?>
     <a href="<?= BASE_URL ?>/surat_masuk/index.php" class="sidebar-link <?= navActive($currentDir,'surat_masuk') ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
       <i class="fa-solid fa-inbox w-5 text-center"></i> Surat Masuk
+    </a>
+    <?php endif; ?>
+    <?php if (bolehAksesModul($pdo, $currentRole, 'surat_keluar_sp')): ?>
+    <a href="<?= BASE_URL ?>/surat_keluar_sp_new/index.php" class="sidebar-link <?= navActive($currentDir,'surat_keluar_sp_new') ?> flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/10">
+      <i class="fa-solid fa-plane-departure w-5 text-center"></i> Surat Keluar SPPD (New)
     </a>
     <?php endif; ?>
     <?php if (bolehAksesModul($pdo, $currentRole, 'surat_keluar')): ?>

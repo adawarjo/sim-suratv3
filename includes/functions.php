@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /** Bersihkan input teks */
 function clean($str) {
     return htmlspecialchars(trim($str ?? ''), ENT_QUOTES, 'UTF-8');
@@ -134,7 +134,7 @@ function skipNomorAgendaPerBaris(PDO $pdo, $sourceTable, $tahun, $jumlah, $keter
 
 /** Pecah penanda skip lama yang masih menyimpan satu rentang ke beberapa baris. */
 function normalisasiRentangSkipLama(PDO $pdo, $sourceTable) {
-    $tabelValid = ['tbl_surat_masuk', 'tbl_surat_keluar', 'tbl_surat_keluar_sp'];
+    $tabelValid = ['tbl_surat_masuk', 'tbl_surat_keluar', 'tbl_surat_keluar_sp', 'tbl_surat_keluar_sp_new'];
     if (!in_array($sourceTable, $tabelValid, true)) return;
 
     $punyaTransaksi = $pdo->inTransaction();
@@ -198,10 +198,11 @@ function normalisasiRentangSkipLama(PDO $pdo, $sourceTable) {
 /** Ambil riwayat skip manual maupun otomatis, diurutkan dari tanggal terbaru. */
 function riwayatSkipNomor(PDO $pdo, $sourceTable, $limit = 5, $offset = 0) {
     normalisasiRentangSkipLama($pdo, $sourceTable);
+    $urutanSubKegiatan = $sourceTable === 'tbl_surat_keluar_sp_new' ? 's.sub_kegiatan ASC, ' : '';
     $stmt = $pdo->prepare("SELECT s.*, u.nama as nama_user FROM `$sourceTable` s
         LEFT JOIN tbl_user u ON u.id_user = s.id_user
         WHERE BINARY s.isi = BINARY ?
-        ORDER BY s.tahun DESC, s.tgl_surat DESC, s.no_agenda DESC
+        ORDER BY $urutanSubKegiatan s.tahun DESC, s.tgl_surat DESC, s.no_agenda DESC
         LIMIT " . (int)$limit . " OFFSET " . (int)$offset);
     $stmt->execute([SKIP_MARKER]);
     $rows = $stmt->fetchAll();

@@ -216,7 +216,7 @@ ALTER TABLE `tbl_disposisi`
 
 -- --------------------------------------------------------
 -- Tabel: tbl_ttd (Tanda Tangan Elektronik)
--- Tabel BARU dan TERPISAH dari tbl_user â€” sengaja tidak menambah kolom
+-- Tabel BARU dan TERPISAH dari tbl_user — sengaja tidak menambah kolom
 -- apa pun ke tbl_user karena tabel tersebut dipakai bersama aplikasi
 -- lain. Setiap user menyimpan satu file gambar tanda tangan (PNG
 -- latar transparan disarankan) yang dipakai untuk menandatangani
@@ -260,7 +260,7 @@ CREATE TABLE `tbl_user_settings` (
 -- --------------------------------------------------------
 -- Tabel: tbl_pengaturan_cetak (Margin Cetak Disposisi)
 -- Tabel BARU dan TERPISAH, tabel baris tunggal (id selalu 1) mirip pola
--- tbl_instansi â€” menyimpan margin cetak lembar disposisi (dalam cm) agar
+-- tbl_instansi — menyimpan margin cetak lembar disposisi (dalam cm) agar
 -- bisa disesuaikan lewat menu tanpa mengedit kode.
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `tbl_pengaturan_cetak`;
@@ -300,11 +300,11 @@ ALTER TABLE `tbl_surat_keluar_sp`
 -- Tabel BARU, baris tunggal (id selalu 1), mirip pola tbl_pengaturan_cetak.
 --
 -- Mendukung 2 metode otentikasi:
---  - 'oauth'          : akun Google pribadi (Gmail biasa) via OAuth 2.0 â€”
+--  - 'oauth'          : akun Google pribadi (Gmail biasa) via OAuth 2.0 —
 --                       BEKERJA untuk siapa saja, tidak perlu Workspace.
 --                       client_secret & refresh_token disimpan di file
 --                       terpisah (oauth_file), TIDAK di kolom database.
---  - 'service_account' : Service Account (server-to-server) â€” HANYA bekerja
+--  - 'service_account' : Service Account (server-to-server) — HANYA bekerja
 --                       bila folder tujuan ada di Shared Drive Google
 --                       Workspace (berbayar), karena Service Account tidak
 --                       punya kuota penyimpanan sendiri di Drive pribadi.
@@ -312,7 +312,7 @@ ALTER TABLE `tbl_surat_keluar_sp`
 --                       (credential_file), TIDAK di kolom database.
 --
 -- File-file sensitif TIDAK disimpan di database (sengaja, demi keamanan)
--- â€” disimpan sebagai file terpisah dibungkus "penjaga" PHP di folder
+-- — disimpan sebagai file terpisah dibungkus "penjaga" PHP di folder
 -- storage/gdrive/ (lihat includes/GoogleDriveClient.php).
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `tbl_pengaturan_gdrive`;
@@ -336,7 +336,7 @@ INSERT INTO `tbl_pengaturan_gdrive` (`id`, `enabled`, `auth_method`) VALUES
 
 -- --------------------------------------------------------
 -- Tabel: tbl_role_modul (Pengaturan Role per Modul)
--- Tabel BARU dan TERPISAH â€” TIDAK mengubah struktur tbl_user sama sekali
+-- Tabel BARU dan TERPISAH — TIDAK mengubah struktur tbl_user sama sekali
 -- (tabel itu dipakai bersama aplikasi lain). Role ditentukan dari nilai
 -- kolom `admin` yang sudah ada (lihat adminValueToLevel() di
 -- includes/auth.php): 1=admin (selalu akses penuh, tidak diatur di sini),
@@ -344,7 +344,7 @@ INSERT INTO `tbl_pengaturan_gdrive` (`id`, `enabled`, `auth_method`) VALUES
 --
 -- Baris di tabel ini menentukan apakah suatu role boleh mengakses suatu
 -- modul (surat_masuk, disposisi, dst). Bila kombinasi role+modul BELUM ada
--- baris di tabel ini, default akses DIIZINKAN (fail-open) â€” lihat
+-- baris di tabel ini, default akses DIIZINKAN (fail-open) — lihat
 -- bolehAksesModul() di includes/auth.php.
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `tbl_role_modul`;
@@ -372,7 +372,7 @@ INSERT INTO `tbl_role_modul` (`role`, `modul`, `boleh_akses`) VALUES
 -- Default: Kepala Instansi diberi akses ke modul yang sifatnya
 -- pemantauan/oversight (surat masuk-keluar, disposisi, laporan), TANPA
 -- akses ke Scan (entri cepat, tugas operasional staf) & Klasifikasi
--- (master data administratif) â€” admin bisa ubah kapan saja lewat menu
+-- (master data administratif) — admin bisa ubah kapan saja lewat menu
 -- Pengaturan Role.
 ('kepala_instansi', 'surat_masuk', 1),
 ('kepala_instansi', 'surat_keluar', 1),
@@ -397,7 +397,7 @@ CREATE TABLE `tbl_hari_libur_nasional` (
 
 -- --------------------------------------------------------
 -- Tabel: tbl_log_aktivitas (Log Aktivitas User)
--- Tabel BARU dan TERPISAH â€” mencatat setiap kali user mengakses sebuah
+-- Tabel BARU dan TERPISAH — mencatat setiap kali user mengakses sebuah
 -- modul: siapa (id_user + username, username disimpan terpisah/denormalisasi
 -- supaya log tetap terbaca meski akun usernya kemudian dihapus), dari IP
 -- mana, modul apa, dan kapan. Hanya Admin yang bisa melihat & menghapus
@@ -439,7 +439,7 @@ INSERT INTO `tbl_pengaturan_skip_otomatis` (`modul`, `aktif`, `jumlah`) VALUES
 -- --------------------------------------------------------
 -- Tabel: tbl_pengaturan_log (Toggle Aktif/Nonaktif Log Aktivitas)
 -- Tabel BARU, baris tunggal (id selalu 1), mirip pola tbl_pengaturan_cetak.
--- Default AKTIF (1) â€” sesuai perilaku sejak fitur Log Aktivitas dibuat
+-- Default AKTIF (1) — sesuai perilaku sejak fitur Log Aktivitas dibuat
 -- (v1.25.0). Admin bisa menonaktifkan lewat menu Log Aktivitas bila tidak
 -- diperlukan/ingin menghemat penulisan database.
 -- --------------------------------------------------------

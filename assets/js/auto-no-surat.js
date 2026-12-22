@@ -5,7 +5,7 @@
  * menimpa nilai yang sudah diketik pengguna.
  */
 function initAutoNoSurat(config) {
-  const { kodeInput, tahunInput, noSuratInput, nextAgendaUrl } = config;
+  const { kodeInput, tahunInput, noSuratInput, nextAgendaUrl, subKegiatanInput } = config;
   if (!kodeInput || !tahunInput || !noSuratInput) return;
 
   let nextAgenda = config.initialNext || null;
@@ -14,8 +14,12 @@ function initAutoNoSurat(config) {
   function buildSuggestion() {
     const kode = (kodeInput.value || '').trim();
     const tahun = (tahunInput.value || '').trim();
-    if (!kode || !tahun || !nextAgenda) return '';
-    return kode + '/' + nextAgenda + '/' + tahun;
+    const sub = subKegiatanInput ? (subKegiatanInput.value || '').trim() : '';
+    const agenda = subKegiatanInput
+      ? ((config.initialAgendaBySub || {})[sub] || nextAgenda)
+      : nextAgenda;
+    if (!kode || !tahun || !agenda || (subKegiatanInput && !sub)) return '';
+    return kode + '/' + agenda + (subKegiatanInput ? '/' + sub.toUpperCase() : '') + '/' + tahun;
   }
 
   function applySuggestion() {
@@ -31,8 +35,11 @@ function initAutoNoSurat(config) {
 
   function refreshNextAgenda() {
     const tahun = (tahunInput.value || '').trim();
-    if (!/^\d{4}$/.test(tahun) || !nextAgendaUrl) return;
-    fetch(nextAgendaUrl + '?tahun=' + encodeURIComponent(tahun))
+    const sub = subKegiatanInput ? (subKegiatanInput.value || '').trim() : '';
+    if (!/^\d{4}$/.test(tahun) || !nextAgendaUrl || (subKegiatanInput && !sub)) return;
+    const params = new URLSearchParams({ tahun });
+    if (subKegiatanInput) params.set('sub_kegiatan', sub);
+    fetch(nextAgendaUrl + '?' + params.toString())
       .then((r) => r.json())
       .then((data) => {
         if (data && data.next) {
@@ -45,6 +52,11 @@ function initAutoNoSurat(config) {
 
   kodeInput.addEventListener('kodeklasifikasi:pilih', applySuggestion);
   kodeInput.addEventListener('input', applySuggestion);
+  kodeInput.addEventListener('change', applySuggestion);
+  subKegiatanInput?.addEventListener('change', () => {
+    applySuggestion();
+    refreshNextAgenda();
+  });
 
   tahunInput.addEventListener('input', () => {
     clearTimeout(tahunDebounce);
@@ -59,5 +71,6 @@ function initAutoNoSurat(config) {
   });
 
   applySuggestion();
+  if (subKegiatanInput && subKegiatanInput.value) refreshNextAgenda();
 }
 

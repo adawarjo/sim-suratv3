@@ -15,6 +15,10 @@ $jenisSurat = [
         'modul' => 'surat_keluar_sp', 'label' => 'Surat Keluar SPPD',
         'tabel' => 'tbl_surat_keluar_sp', 'tanggal' => 'tgl_catat',
     ],
+    'sppd_new' => [
+        'modul' => 'surat_keluar_sp', 'label' => 'Surat Keluar SPPD (New)',
+        'tabel' => 'tbl_surat_keluar_sp_new', 'tanggal' => 'tgl_catat',
+    ],
 ];
 $jenisDiizinkan = array_filter($jenisSurat, fn($jenis) => bolehAksesModul($pdo, $_SESSION['user_level'] ?? 'staf', $jenis['modul']));
 if (!$jenisDiizinkan) {

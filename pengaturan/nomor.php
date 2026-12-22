@@ -7,6 +7,7 @@ $modulNomor = [
     'surat_masuk' => ['label' => 'Surat Masuk', 'table' => 'tbl_surat_masuk'],
     'surat_keluar' => ['label' => 'Surat Keluar', 'table' => 'tbl_surat_keluar'],
     'surat_keluar_sp' => ['label' => 'Surat Keluar SPPD', 'table' => 'tbl_surat_keluar_sp'],
+    'surat_keluar_sp_new' => ['label' => 'Surat Keluar SPPD (New)', 'table' => 'tbl_surat_keluar_sp_new', 'per_sub' => true],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -25,7 +26,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $tahunAktif = tahunAgendaAktif($pdo);
 $nomorBerikutnya = [];
 foreach ($modulNomor as $modul => $cfg) {
-    $nomorBerikutnya[$modul] = nomorAgendaBerikutnya($pdo, $cfg['table'], $tahunAktif);
+    if (!empty($cfg['per_sub'])) {
+        $nomorBerikutnya[$modul] = array_fill_keys(['BUMD','DIST','TPAKD','PERT','ENERGI'], 1);
+        $stmt = $pdo->prepare("SELECT sub_kegiatan, MAX(no_agenda) + 1 AS berikutnya FROM `{$cfg['table']}` WHERE tahun = ? GROUP BY sub_kegiatan");
+        $stmt->execute([$tahunAktif]);
+        foreach ($stmt->fetchAll() as $row) {
+            if (isset($nomorBerikutnya[$modul][$row['sub_kegiatan']])) {
+                $nomorBerikutnya[$modul][$row['sub_kegiatan']] = (int)$row['berikutnya'];
+            }
+        }
+    } else {
+        $nomorBerikutnya[$modul] = nomorAgendaBerikutnya($pdo, $cfg['table'], $tahunAktif);
+    }
 }
 
 include __DIR__ . '/../includes/header.php';
@@ -41,11 +53,17 @@ include __DIR__ . '/../includes/header.php';
       <input type="number" name="tahun_aktif" min="1900" max="9999" step="1" required value="<?= clean($tahunAktif) ?>" class="input-modern">
     </div>
 
-    <div class="grid sm:grid-cols-3 gap-3">
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
       <?php foreach ($modulNomor as $modul => $cfg): ?>
         <div class="rounded-xl border border-slate-200 p-4">
           <p class="text-sm text-slate-500"><?= clean($cfg['label']) ?></p>
-          <p class="mt-1 text-lg font-semibold text-slate-800">Nomor berikutnya #<?= (int)$nomorBerikutnya[$modul] ?></p>
+          <?php if (!empty($cfg['per_sub'])): ?>
+            <?php foreach ($nomorBerikutnya[$modul] as $sub => $nomor): ?>
+              <p class="mt-1 text-sm font-semibold text-slate-800"><?= clean($sub) ?>: #<?= (int)$nomor ?></p>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <p class="mt-1 text-lg font-semibold text-slate-800">Nomor berikutnya #<?= (int)$nomorBerikutnya[$modul] ?></p>
+          <?php endif; ?>
           <p class="text-xs text-slate-400">Tahun <?= clean($tahunAktif) ?></p>
         </div>
       <?php endforeach; ?>

@@ -120,7 +120,7 @@ include __DIR__ . '/../includes/header.php';
             <?php if ($s['jml_disposisi'] > 0): ?>
               <span class="inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold"><?= $s['jml_disposisi'] ?></span>
             <?php else: ?>
-              <span class="text-slate-300 text-xs">â€”</span>
+              <span class="text-slate-300 text-xs">—</span>
             <?php endif; ?>
           </td>
           <td class="py-2.5 px-3">

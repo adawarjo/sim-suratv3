@@ -40,7 +40,7 @@ include __DIR__ . '/../includes/header.php';
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1.5">No. Surat</label>
         <input type="text" name="no_surat" id="noSuratInput" required class="input-modern" placeholder="mis. 090/SPPD/2026">
-        <p class="text-xs text-slate-400 mt-1">Terisi otomatis: <b>kode klasifikasi / no. agenda / tahun</b> â€” bisa diedit manual.</p>
+        <p class="text-xs text-slate-400 mt-1">Terisi otomatis: <b>kode klasifikasi / no. agenda / tahun</b> — bisa diedit manual.</p>
       </div>
     </div>
 

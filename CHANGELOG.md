@@ -6,6 +6,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 
 ---
 
+## [1.53.0] - SPPD Baru dan Kalendar
+### Added
+- SPPD (New) mendukung nomor agenda terpisah untuk setiap sub kegiatan, filter daftar, skip per sub kegiatan atau semua sub kegiatan, dan tampilan riwayat skip berkelompok dengan paginasi.
+- Kalendar Persuratan dan Pengaturan Nomor Agenda mencakup SPPD (New).
+### Fixed
+- Warna label sub kegiatan memakai kelas yang tersedia pada CSS statis.
+
 ## [1.44.0] - Pengaturan Tahun Penomoran Agenda
 ### Added
 - Menu admin Pengaturan Nomor Agenda untuk memilih tahun aktif dan melihat nomor berikutnya pada tiap modul.
